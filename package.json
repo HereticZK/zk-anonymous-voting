@@ -1,0 +1,31 @@
+{
+  "name": "zk-anonymous-voting",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "generate": "node scripts/generateSecrets.cjs",
+    "tree": "node scripts/buildTree.cjs",
+    "vote": "node scripts/autoVote.cjs",
+    "full": "node scripts/fullPipeline.cjs",
+    "deploy:voting": "node scripts/deployVoting.cjs",
+    "portfolio": "node scripts/fullPortfolioflow.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@openzeppelin/contracts": "^4.9.6",
+    "big-integer": "^1.6.52",
+    "circomlib": "^2.0.5",
+    "circomlibjs": "^0.1.7",
+    "dotenv": "^17.3.1",
+    "ffjavascript": "^0.2.57",
+    "fixed-merkle-tree": "^0.7.3"
+  },
+  "devDependencies": {
+    "@nomiclabs/hardhat-ethers": "^2.2.3",
+    "ethers": "^5.8.0",
+    "hardhat": "^2.22.3"
+  }
+}

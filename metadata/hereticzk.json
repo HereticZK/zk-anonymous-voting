@@ -1,0 +1,19 @@
+{
+  "name": "HereticZK Soulbound Credential",
+  "description": "HereticZK governance participation credential. Non-transferable and bound to a single wallet.",
+  "image": "ipfs://bafybeihymlsaoszqcylmtxqdsqebkd4dfdwkzzsslyq2zfvxeod3dcm7ju",
+  "attributes": [
+    {
+      "trait_type": "Protocol",
+      "value": "HereticZK"
+    },
+    {
+      "trait_type": "Type",
+      "value": "Soulbound"
+    },
+    {
+      "trait_type": "Role",
+      "value": "Participant"
+    }
+  ]
+}
