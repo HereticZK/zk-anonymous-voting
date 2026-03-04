@@ -22,3 +22,16 @@
 # Environment variables
 .env
 .env.*
+
+# ZK / Circom artifacts
+
+/build
+*.zkey
+*.ptau
+*.r1cs
+*.sym
+*.wasm
+tree.json
+secrets.json
+proofInput.json
+
