@@ -7,8 +7,9 @@ contract MockVerifier {
         uint[2] memory,
         uint[2][2] memory,
         uint[2] memory,
-        uint[3] memory
-    ) public pure returns (bool) {
+        uint[] memory
+    ) external pure returns (bool) {
         return true;
     }
+
 }
