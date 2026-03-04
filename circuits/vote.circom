@@ -7,56 +7,75 @@ template MerkleProof(levels) {
     signal input leaf;
     signal input pathElements[levels];
     signal input pathIndices[levels];
+
     signal output root;
 
     component hashes[levels];
 
-    signal cur[levels+1];
-    signal leftVal[levels];
-    signal rightVal[levels];
+    signal cur[levels + 1];
+    signal left[levels];
+    signal right[levels];
 
     cur[0] <== leaf;
 
     for (var i = 0; i < levels; i++) {
 
-        // enforce boolean
+        // enforce boolean index
         pathIndices[i] * (pathIndices[i] - 1) === 0;
 
         hashes[i] = Poseidon(2);
 
-        leftVal[i] <== cur[i] + pathIndices[i] * (pathElements[i] - cur[i]);
-        rightVal[i] <== pathElements[i] + pathIndices[i] * (cur[i] - pathElements[i]);
+        left[i]  <== cur[i] + pathIndices[i] * (pathElements[i] - cur[i]);
+        right[i] <== pathElements[i] + pathIndices[i] * (cur[i] - pathElements[i]);
 
-        hashes[i].inputs[0] <== leftVal[i];
-        hashes[i].inputs[1] <== rightVal[i];
+        hashes[i].inputs[0] <== left[i];
+        hashes[i].inputs[1] <== right[i];
 
-        cur[i+1] <== hashes[i].out;
+        cur[i + 1] <== hashes[i].out;
     }
 
     root <== cur[levels];
 }
 
-template VoteWithMerkle(levels) {
+template Vote(levels) {
 
+    // private inputs
     signal input secret;
-    signal input choice;
+    signal input vote;
 
     signal input pathElements[levels];
     signal input pathIndices[levels];
 
+    // public outputs
     signal output nullifier;
     signal output voteChoice;
     signal output merkleRoot;
 
-    component commitmentHash = Poseidon(1);
-    commitmentHash.inputs[0] <== secret;
+    // ======================
+    // commitment
+    // ======================
 
-    component nullHash = Poseidon(1);
+    component commitment = Poseidon(2);
+    commitment.inputs[0] <== secret;
+    commitment.inputs[1] <== 0;
+
+    // ======================
+    // nullifier
+    // ======================
+
+    component nullHash = Poseidon(2);
     nullHash.inputs[0] <== secret;
+    nullHash.inputs[1] <== 1;
+
     nullifier <== nullHash.out;
 
+    // ======================
+    // merkle proof
+    // ======================
+
     component tree = MerkleProof(levels);
-    tree.leaf <== commitmentHash.out;
+
+    tree.leaf <== commitment.out;
 
     for (var i = 0; i < levels; i++) {
         tree.pathElements[i] <== pathElements[i];
@@ -65,9 +84,13 @@ template VoteWithMerkle(levels) {
 
     merkleRoot <== tree.root;
 
-    choice * (choice - 1) === 0;
-    voteChoice <== choice;
+    // ======================
+    // vote validation
+    // ======================
+
+    vote * (vote - 1) === 0;
+
+    voteChoice <== vote;
 }
 
-component main = VoteWithMerkle(20);
-
+component main = Vote(20);
