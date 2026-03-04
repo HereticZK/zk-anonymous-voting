@@ -12,7 +12,7 @@ contract HereticZKSBT is ERC721, Ownable, EIP712, ReentrancyGuard {
     using ECDSA for bytes32;
 
     // =============================================================
-    // METADATA (PASTE CID METADATA DI SINI)
+    // METADATA
     // =============================================================
 
     string private constant TOKEN_URI =
@@ -22,13 +22,26 @@ contract HereticZKSBT is ERC721, Ownable, EIP712, ReentrancyGuard {
     // STATE
     // =============================================================
 
-    uint256 public tokenIdCounter;
+    uint256 public tokenIdCounter = 1;
+
+    // address yang menandatangani claim authorization
     address public signer;
 
+    // apakah user pernah mint
     mapping(address => bool) public hasMinted;
+
+    // apakah user dicabut haknya
     mapping(address => bool) public isRevoked;
+
+    // nonce untuk anti replay signature
     mapping(address => uint256) public nonces;
+
+    // tokenId milik user
     mapping(address => uint256) public ownedTokenId;
+
+    // =============================================================
+    // EIP712 TYPEHASH
+    // =============================================================
 
     bytes32 private constant CLAIM_TYPEHASH =
         keccak256("Claim(address user,uint256 nonce,uint256 deadline)");
@@ -57,36 +70,42 @@ contract HereticZKSBT is ERC721, Ownable, EIP712, ReentrancyGuard {
     // TOKEN URI
     // =============================================================
 
-    function tokenURI(uint256) public pure override returns (string memory) {
+    function tokenURI(uint256 tokenId) public view override returns (string memory) {
+        require(_exists(tokenId), "Token does not exist");
         return TOKEN_URI;
     }
 
     // =============================================================
-    // ADMIN
+    // ADMIN FUNCTIONS
     // =============================================================
 
     function setSigner(address _newSigner) external onlyOwner {
         require(_newSigner != address(0), "Invalid signer");
+
         address old = signer;
         signer = _newSigner;
+
         emit SignerUpdated(old, _newSigner);
     }
 
     function revoke(address user) external onlyOwner {
-        require(!isRevoked[user], "Already revoked");
+
         require(hasMinted[user], "Never minted");
-        require(balanceOf(user) > 0, "No active token");
+        require(!isRevoked[user], "Already revoked");
 
         uint256 tokenId = ownedTokenId[user];
 
+        require(_exists(tokenId), "Token does not exist");
+
         isRevoked[user] = true;
+
         _burn(tokenId);
 
         emit Revoked(user, tokenId);
     }
 
     // =============================================================
-    // CLAIM
+    // CLAIM SBT
     // =============================================================
 
     function claim(
@@ -112,21 +131,25 @@ contract HereticZKSBT is ERC721, Ownable, EIP712, ReentrancyGuard {
         bytes32 digest = _hashTypedDataV4(structHash);
 
         address recovered = ECDSA.recover(digest, signature);
+
         require(recovered == signer, "Invalid signature");
 
         nonces[msg.sender]++;
+
         hasMinted[msg.sender] = true;
 
+        uint256 tokenId = tokenIdCounter;
         tokenIdCounter++;
-        ownedTokenId[msg.sender] = tokenIdCounter;
 
-        _safeMint(msg.sender, tokenIdCounter);
+        ownedTokenId[msg.sender] = tokenId;
 
-        emit Claimed(msg.sender, tokenIdCounter);
+        _safeMint(msg.sender, tokenId);
+
+        emit Claimed(msg.sender, tokenId);
     }
 
     // =============================================================
-    // SOULBOUND (OZ v4 WAY)
+    // SOULBOUND LOGIC
     // =============================================================
 
     function _beforeTokenTransfer(
@@ -135,11 +158,25 @@ contract HereticZKSBT is ERC721, Ownable, EIP712, ReentrancyGuard {
         uint256 tokenId,
         uint256 batchSize
     ) internal override {
+
         super._beforeTokenTransfer(from, to, tokenId, batchSize);
 
-        // block transfers (allow mint and burn only)
+        // hanya boleh mint atau burn
         if (from != address(0) && to != address(0)) {
             revert("HereticZK: soulbound");
         }
     }
+
+    // =============================================================
+    // HELPER FUNCTIONS (UNTUK VOTING CONTRACT)
+    // =============================================================
+
+    function isEligible(address user) external view returns (bool) {
+        return balanceOf(user) > 0 && !isRevoked[user];
+    }
+
+    function getOwnedToken(address user) external view returns (uint256) {
+        return ownedTokenId[user];
+    }
+
 }
