@@ -16,7 +16,7 @@ contract HereticZKSBT is ERC721, Ownable, EIP712, ReentrancyGuard {
     // =============================================================
 
     string private constant TOKEN_URI =
-        "ipfs://PASTE_METADATA_CID_DI_SINI";
+        "ipfs://bafkreiaupj26lhx5udfn246g53xyxqvrzebzccla5ckeaxicvkzcbrhopq";
 
     // =============================================================
     // STATE
