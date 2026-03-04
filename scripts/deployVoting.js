@@ -5,7 +5,8 @@ const { ethers } = require("ethers");
 
 async function main() {
 
-  const provider = new ethers.JsonRpcProvider(process.env.RPC_URL);
+  // ✅ ethers v5 style
+  const provider = new ethers.providers.JsonRpcProvider(process.env.RPC_URL);
   const wallet = new ethers.Wallet(process.env.PRIVATE_KEY, provider);
 
   // 📌 Ambil root dari tree.json
@@ -20,7 +21,12 @@ async function main() {
 
   // 📌 ABI & bytecode VotingZK
   const artifact = JSON.parse(
-    fs.readFileSync(path.join(__dirname, "../artifacts/contracts/VotingZK.sol/VotingZK.json"))
+    fs.readFileSync(
+      path.join(
+        __dirname,
+        "../artifacts/contracts/VotingZK.sol/VotingZK.json"
+      )
+    )
   );
 
   const factory = new ethers.ContractFactory(
@@ -34,9 +40,10 @@ async function main() {
     rootHex
   );
 
-  await contract.waitForDeployment();
+  // ✅ ethers v5 style
+  await contract.deployed();
 
-  console.log("VotingZK deployed at:", await contract.getAddress());
+  console.log("VotingZK deployed at:", contract.address);
 }
 
 main().catch(console.error);
