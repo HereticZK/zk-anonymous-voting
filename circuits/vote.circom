@@ -40,11 +40,12 @@ template MerkleProof(levels) {
 template Vote(levels) {
 
     // private inputs
-    signal input secret;
-    signal input vote;
+signal input secret;
+signal input vote;
+signal input proposalId;
 
-    signal input pathElements[levels];
-    signal input pathIndices[levels];
+signal input pathElements[levels];
+signal input pathIndices[levels];
 
     // public outputs
     signal output nullifier;
@@ -64,10 +65,10 @@ template Vote(levels) {
     // ======================
 
     component nullHash = Poseidon(2);
-    nullHash.inputs[0] <== secret;
-    nullHash.inputs[1] <== 1;
+nullHash.inputs[0] <== secret;
+nullHash.inputs[1] <== proposalId;
 
-    nullifier <== nullHash.out;
+nullifier <== nullHash.out;
 
     // ======================
     // merkle proof
