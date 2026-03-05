@@ -1,28 +1,22 @@
 const fs = require("fs");
-const path = require("path");
 
-function main() {
-  const secrets = JSON.parse(
-    fs.readFileSync(path.join(__dirname, "../secrets.json"))
-  );
+const secrets = JSON.parse(fs.readFileSync("secrets.json"));
+const tree = JSON.parse(fs.readFileSync("tree.json"));
 
-  const proof = JSON.parse(
-    fs.readFileSync(path.join(__dirname, "../proofInput.json"))
-  );
+const voter = secrets[0];
 
-  const input = {
-    secret: secrets.secret.toString(),
-    choice: "1",   // atau 0 sesuai vote kamu
-    pathElements: proof.pathElements.map(x => x.toString()),
-    pathIndices: proof.pathIndices.map(x => x.toString())
-  };
+const input = {
+secret: voter.secret,
+vote: 1,
+proposalId: 1,
+pathElements: voter.pathElements,
+pathIndices: voter.pathIndices
+};
 
-  fs.writeFileSync(
-    path.join(__dirname, "../build/input.json"),
-    JSON.stringify(input, null, 2)
-  );
+fs.writeFileSync(
+"build/input.json",
+JSON.stringify(input, null, 2)
+);
 
-  console.log("📁 build/input.json created");
-}
+console.log("Witness input generated");
 
-main();

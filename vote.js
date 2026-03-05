@@ -1,75 +1,50 @@
 require("dotenv").config();
-const { ethers } = require("ethers");
-const { execSync } = require("child_process");
+
 const fs = require("fs");
+const { ethers } = require("ethers");
 
 async function main() {
 
-  console.log("Generating witness...");
-  execSync(`
-  node build/vote_js/generate_witness.js \
-  build/vote_js/vote.wasm \
-  build/input.json \
-  build/witness.wtns
-  `);
+const provider = new ethers.providers.JsonRpcProvider(process.env.RPC_URL);
 
-  console.log("Generating proof...");
-  execSync(`
-  snarkjs groth16 prove \
-  build/vote_final.zkey \
-  build/witness.wtns \
-  build/proof.json \
-  build/public.json
-  `);
+const wallet = new ethers.Wallet(
+process.env.PRIVATE_KEY,
+provider
+);
 
-  console.log("Verifying locally...");
-  execSync(`
-  snarkjs groth16 verify \
-  build/verification_key.json \
-  build/public.json \
-  build/proof.json
-  `);
+const proof = JSON.parse(fs.readFileSync("build/proof.json"));
+const publicSignals = JSON.parse(fs.readFileSync("build/public.json"));
 
-  const proof = JSON.parse(fs.readFileSync("build/proof.json"));
-  const publicSignals = JSON.parse(fs.readFileSync("build/public.json"));
+const contract = new ethers.Contract(
+process.env.VOTING_ADDRESS,
+require("./artifacts/contracts/VotingZK.sol/VotingZK.json").abi,
+wallet
+);
 
-  // reshape proof
-  const a = [
-    proof.pi_a[0],
-    proof.pi_a[1]
-  ];
+const a = proof.pi_a.slice(0,2);
+const b = [
+proof.pi_b[0].slice(0,2),
+proof.pi_b[1].slice(0,2)
+];
+const c = proof.pi_c.slice(0,2);
 
-  const b = [
-    [proof.pi_b[0][1], proof.pi_b[0][0]],
-    [proof.pi_b[1][1], proof.pi_b[1][0]]
-  ];
+const input = publicSignals;
 
-  const c = [
-    proof.pi_c[0],
-    proof.pi_c[1]
-  ];
+const tx = await contract.vote(
+1,
+a,
+b,
+c,
+input
+);
 
-  const input = publicSignals;
+console.log("Vote tx:", tx.hash);
 
-  const provider = new ethers.JsonRpcProvider(process.env.RPC_URL);
-  const wallet = new ethers.Wallet(process.env.PRIVATE_KEY, provider);
+await tx.wait();
 
-  const abi = [
-    "function vote(uint256[2],uint256[2][2],uint256[2],uint256[3]) external"
-  ];
+console.log("Vote confirmed");
 
-  const contract = new ethers.Contract(
-    process.env.VOTING_ADDRESS,
-    abi,
-    wallet
-  );
-
-  console.log("Sending transaction...");
-  const tx = await contract.vote(a, b, c, input);
-  await tx.wait();
-
-  console.log("Vote success ✅");
 }
 
-main().catch(console.error);
+main();
 
