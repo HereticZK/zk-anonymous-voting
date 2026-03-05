@@ -5,7 +5,7 @@ const { ethers } = require("ethers");
 
 async function main() {
 
-const provider = new ethers.providers.JsonRpcProvider(process.env.RPC_URL);
+const provider = require("./provider");
 
 const wallet = new ethers.Wallet(
 process.env.PRIVATE_KEY,
