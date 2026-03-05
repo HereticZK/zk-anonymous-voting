@@ -2,8 +2,8 @@ const hre = require("hardhat");
 
 async function main() {
 
-  const verifierAddress = "0x8F719d08ec2F7D59996331720191c2F70CeEbB09";
-  const sbtAddress = "0x180Cf7e67Fe857DcfcfC7716CC1Ac62C6f58b596";
+  const verifierAddress = "0x7365a6F80DDCB4a5Cff30647dF8DAC50C8323722";
+  const sbtAddress = "0x77C54CfE2F33a07d9A37a6Df4dC106833872dDeC";
 
   const VotingZK = await hre.ethers.getContractFactory("VotingZK");
 
