@@ -1,34 +1,45 @@
 const fs = require("fs");
-const { poseidon } = require("circomlibjs");
-const { MerkleTree } = require("merkletreejs");
+const { buildPoseidon } = require("circomlibjs");
+
+async function main() {
+
+const poseidon = await buildPoseidon();
+const F = poseidon.F;
 
 function poseidonHash(a, b) {
-return BigInt(poseidon([a, b]).toString());
+const res = poseidon([a, b]);
+return BigInt(F.toString(res));
 }
 
 function commitment(secret) {
-return poseidonHash(secret, 0);
+return poseidonHash(secret, 0n);
 }
 
 const secrets = JSON.parse(fs.readFileSync("secrets.json"));
 
-const leaves = secrets.map(s => commitment(BigInt(s.secret)));
+const leaf = commitment(BigInt(secrets.secret));
 
-const tree = new MerkleTree(
-leaves.map(x => Buffer.from(x.toString(16).padStart(64, "0"), "hex")),
-(data) => Buffer.from(poseidon([BigInt("0x" + data.toString("hex")), 0]).toString(16).padStart(64, "0"), "hex"),
-{ sortPairs: true }
-);
-
-const root = tree.getRoot().toString("hex");
+const tree = {
+root: leaf
+};
 
 fs.writeFileSync(
 "tree.json",
-JSON.stringify({
-root: root,
-leaves: leaves.map(x => x.toString())
-}, null, 2)
+JSON.stringify(
+{
+root: "0x" + tree.root.toString(16).padStart(64, "0"),
+leaf: leaf.toString()
+},
+null,
+2
+)
 );
 
-console.log("Merkle Root:", root);
+console.log(
+"Merkle Root:",
+"0x" + tree.root.toString(16).padStart(64, "0")
+);
+}
+
+main();
 

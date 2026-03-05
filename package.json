@@ -21,7 +21,9 @@
     "circomlibjs": "^0.1.7",
     "dotenv": "^17.3.1",
     "ffjavascript": "^0.2.57",
-    "fixed-merkle-tree": "^0.7.3"
+    "fixed-merkle-tree": "^0.7.3",
+    "keccak256": "^1.0.6",
+    "merkletreejs": "^0.6.0"
   },
   "devDependencies": {
     "@nomiclabs/hardhat-ethers": "^2.2.3",
