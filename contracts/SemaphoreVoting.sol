@@ -28,8 +28,9 @@ contract SemaphoreVoting {
     uint256 public proposalCount;
 
     mapping(uint256 => Proposal) public proposals;
-
+	
     mapping(uint256 => bool) public nullifierHashes;
+mapping(address => bool) public hasJoined;
 
     event ProposalCreated(
         uint256 indexed proposalId,
@@ -57,16 +58,23 @@ contract SemaphoreVoting {
     // join semaphore group if user owns SBT
     function joinGroup(uint256 identityCommitment) external {
 
-        require(
-            sbt.balanceOf(msg.sender) > 0,
-            "SBT required"
-        );
+    require(
+        sbt.balanceOf(msg.sender) > 0,
+        "SBT required"
+    );
 
-        semaphore.addMember(
-            groupId,
-            identityCommitment
-        );
-    }
+    require(
+        !hasJoined[msg.sender],
+        "Already joined"
+    );
+
+    semaphore.addMember(
+        groupId,
+        identityCommitment
+    );
+
+    hasJoined[msg.sender] = true;
+}
 
     function createProposal(uint256 duration) external {
 
