@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity ^0.8.23;
 
 import "@semaphore-protocol/contracts/interfaces/ISemaphore.sol";
-import "@semaphore-protocol/contracts/base/SemaphoreGroups.sol";
-import "@semaphore-protocol/contracts/Semaphore.sol";
 
 interface ISBT {
     function balanceOf(address user) external view returns (uint256);
@@ -28,60 +26,33 @@ contract SemaphoreVoting {
     uint256 public proposalCount;
 
     mapping(uint256 => Proposal) public proposals;
-	
-    mapping(uint256 => bool) public nullifierHashes;
-mapping(address => bool) public hasJoined;
+    mapping(uint256 => bool) public nullifiers;
+    mapping(address => bool) public hasJoined;
 
-    event ProposalCreated(
-        uint256 indexed proposalId,
-        address creator,
-        uint256 start,
-        uint256 end
-    );
-
-    event VoteCast(
-        uint256 indexed proposalId,
-        uint256 vote,
-        uint256 nullifierHash
-    );
+    event ProposalCreated(uint256 proposalId, address creator);
+    event VoteCast(uint256 proposalId, uint256 vote);
 
     constructor(
         address semaphoreAddress,
-        address sbtAddress,
-        uint256 _groupId
+        address sbtAddress
     ) {
         semaphore = ISemaphore(semaphoreAddress);
         sbt = ISBT(sbtAddress);
-        groupId = _groupId;
+
+        groupId = semaphore.createGroup();
     }
 
-    // join semaphore group if user owns SBT
     function joinGroup(uint256 identityCommitment) external {
+        require(sbt.balanceOf(msg.sender) > 0, "SBT required");
+        require(!hasJoined[msg.sender], "Already joined");
 
-    require(
-        sbt.balanceOf(msg.sender) > 0,
-        "SBT required"
-    );
+        semaphore.addMember(groupId, identityCommitment);
 
-    require(
-        !hasJoined[msg.sender],
-        "Already joined"
-    );
-
-    semaphore.addMember(
-        groupId,
-        identityCommitment
-    );
-
-    hasJoined[msg.sender] = true;
-}
+        hasJoined[msg.sender] = true;
+    }
 
     function createProposal(uint256 duration) external {
-
-        require(
-            sbt.balanceOf(msg.sender) > 0,
-            "SBT required"
-        );
+        require(sbt.balanceOf(msg.sender) > 0, "SBT required");
 
         proposalCount++;
 
@@ -94,47 +65,44 @@ mapping(address => bool) public hasJoined;
             active: true
         });
 
-        emit ProposalCreated(
-            proposalCount,
-            msg.sender,
-            block.timestamp,
-            block.timestamp + duration
-        );
+        emit ProposalCreated(proposalCount, msg.sender);
     }
 
     function vote(
-    uint256 proposalId,
-    ISemaphore.SemaphoreProof calldata proof,
-    uint256 voteChoice
-) external {
+        uint256 proposalId,
+        uint256 merkleRoot,
+        uint256 nullifierHash,
+        uint256 voteChoice,
+        uint256[8] calldata proof
+    ) external {
+        Proposal storage p = proposals[proposalId];
 
-    Proposal storage p = proposals[proposalId];
+        require(p.active, "Inactive proposal");
+        require(block.timestamp <= p.end, "Voting ended");
+        require(!nullifiers[nullifierHash], "Already voted");
 
-    require(p.active, "Proposal inactive");
-    require(block.timestamp >= p.start, "Voting not started");
-    require(block.timestamp <= p.end, "Voting ended");
+        ISemaphore.SemaphoreProof memory semaphoreProof =
+            ISemaphore.SemaphoreProof({
+                merkleTreeDepth: 20,
+                merkleTreeRoot: merkleRoot,
+                nullifier: nullifierHash,
+                message: voteChoice,
+                scope: proposalId,
+                points: proof
+            });
 
-    require(
-        !nullifierHashes[proof.nullifier],
-        "Already voted"
-    );
+        semaphore.verifyProof(groupId, semaphoreProof);
 
-    semaphore.verifyProof(groupId, proof);
+        nullifiers[nullifierHash] = true;
 
-    nullifierHashes[proof.nullifier] = true;
+        if (voteChoice == 1) {
+            p.yes++;
+        } else {
+            p.no++;
+        }
 
-    if (voteChoice == 1) {
-        p.yes++;
-    } else {
-        p.no++;
+        emit VoteCast(proposalId, voteChoice);
     }
-
-    emit VoteCast(
-        proposalId,
-        voteChoice,
-        proof.nullifier
-    );
-}
 
     function getProposal(uint256 proposalId)
         external
@@ -159,5 +127,4 @@ mapping(address => bool) public hasJoined;
             p.active
         );
     }
-
 }

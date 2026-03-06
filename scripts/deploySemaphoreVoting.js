@@ -1,25 +1,22 @@
 const hre = require("hardhat")
+require("dotenv").config()
 
 async function main() {
+    const { ethers } = hre
 
     const semaphoreAddress = process.env.SEMAPHORE_ADDRESS
     const sbtAddress = process.env.SBT_ADDRESS
 
-    const groupId = 1
-
-    const Voting = await hre.ethers.getContractFactory(
-        "SemaphoreVoting"
-    )
+    const Voting = await ethers.getContractFactory("SemaphoreVoting")
 
     const voting = await Voting.deploy(
         semaphoreAddress,
-        sbtAddress,
-        groupId
+        sbtAddress
     )
 
     await voting.deployed()
 
-    console.log("SemaphoreVoting deployed to:", voting.address)
+    console.log("SemaphoreVoting deployed:", voting.address)
 }
 
 main().catch((error) => {
