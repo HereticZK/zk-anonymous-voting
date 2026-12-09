@@ -34,4 +34,9 @@
 tree.json
 secrets.json
 proofInput.json
-
+input.json
+nohup.out
+2**12
+clear
+node_modules/
+**/node_modules/

@@ -1,0 +1,21 @@
+type Group @entity {
+  id: ID!
+  merkleTree: MerkleTree!
+  members: [Member!]! @derivedFrom(field: "group")
+  admin: BigInt
+}
+
+type MerkleTree @entity {
+  id: ID!
+  depth: BigInt!
+  root: BigInt!
+  zeroValue: BigInt!
+  numberOfLeaves: BigInt!
+}
+
+type Member @entity {
+  id: ID!
+  group: Group!
+  index: BigInt!
+  identityCommitment: BigInt!
+}

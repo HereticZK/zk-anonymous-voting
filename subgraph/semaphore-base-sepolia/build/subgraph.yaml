@@ -1,0 +1,28 @@
+specVersion: 0.0.5
+schema:
+  file: schema.graphql
+dataSources:
+  - kind: ethereum
+    name: Semaphore
+    network: base-sepolia
+    source:
+      address: "0xD45f003DeCC7274815bD690dc16A0E644aE2d73d"
+      abi: Semaphore
+      startBlock: 47750610
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Group
+        - MerkleTree
+        - Member
+      abis:
+        - name: Semaphore
+          file: Semaphore/Semaphore.json
+      eventHandlers:
+        - event: MemberAdded(indexed uint256,uint256,uint256,uint256)
+          handler: handleMemberAdded
+        - event: MembersAdded(indexed uint256,uint256,uint256[],uint256)
+          handler: handleMembersAdded
+      file: Semaphore/Semaphore.wasm

@@ -4,7 +4,16 @@ pragma solidity ^0.8.23;
 import "@semaphore-protocol/contracts/interfaces/ISemaphore.sol";
 
 interface ISBT {
-    function balanceOf(address user) external view returns (uint256);
+
+    function balanceOf(address user)
+        external
+        view
+        returns (uint256);
+
+    function isEligible(address user)
+        external
+        view
+        returns (bool);
 }
 
 contract SemaphoreVoting {
@@ -28,6 +37,7 @@ contract SemaphoreVoting {
     mapping(uint256 => Proposal) public proposals;
     mapping(uint256 => bool) public nullifiers;
     mapping(address => bool) public hasJoined;
+    mapping(address => uint256) public lastProposalTime;
 
     event ProposalCreated(uint256 proposalId, address creator);
     event VoteCast(uint256 proposalId, uint256 vote);
@@ -52,21 +62,35 @@ contract SemaphoreVoting {
     }
 
     function createProposal(uint256 duration) external {
-        require(sbt.balanceOf(msg.sender) > 0, "SBT required");
 
-        proposalCount++;
+    require(
+        sbt.isEligible(msg.sender),
+        "Not eligible"
+    );
 
-        proposals[proposalCount] = Proposal({
-            creator: msg.sender,
-            yes: 0,
-            no: 0,
-            start: block.timestamp,
-            end: block.timestamp + duration,
-            active: true
-        });
+    require(
+        block.timestamp >= lastProposalTime[msg.sender] + 1 days,
+        "Proposal cooldown"
+    );
 
-        emit ProposalCreated(proposalCount, msg.sender);
-    }
+    lastProposalTime[msg.sender] = block.timestamp;
+
+    proposalCount++;
+
+    proposals[proposalCount] = Proposal({
+        creator: msg.sender,
+        yes: 0,
+        no: 0,
+        start: block.timestamp,
+        end: block.timestamp + duration,
+        active: true
+    });
+
+    emit ProposalCreated(
+        proposalCount,
+        msg.sender
+    );
+}
 
     function vote(
         uint256 proposalId,
