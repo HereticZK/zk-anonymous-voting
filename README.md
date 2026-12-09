@@ -53,9 +53,3 @@ Your wallet address is only used for the initial SBT claim. All subsequent votes
 
 Demo & Security Notes
 Testnet / Prototype Status: This repository is a prototype targeting the Base Sepolia testnet (chainId: 84532). Any mock verifier or test configuration included in the repo is intended for local testing/demonstration and has not undergone a formal third-party security audit for mainnet production.
-
-<img width="1583" height="860" alt="image" src="https://github.com/user-attachments/assets/06893eee-49df-442f-96d7-44e455fea2f5" />
-
-
-
-
