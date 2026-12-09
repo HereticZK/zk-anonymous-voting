@@ -1,6 +1,6 @@
 # HereticZK — Anonymous Voting Protocol
 
-Sybil-resistant anonymous voting prototype built with **Semaphore** zero-knowledge proofs, **ERC-5192** non-transferable Soulbound Tokens (`HereticZKSBT`), a gasless relayer, and a **Goldsky** subgraph targeting the **Base Sepolia** testnet (`chainId: 84532`).
+Sybil-resistant anonymous voting prototype built with **Semaphore** zero-knowledge proofs, **ERC-721** non-transferable Soulbound Tokens (`HereticZKSBT`), a gasless relayer, and a **Goldsky** subgraph targeting the **Base Sepolia** testnet (`chainId: 84532`).
 
 ## Key Features
 
